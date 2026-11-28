@@ -6,19 +6,17 @@ import sqlite3
 import sys
 import urllib.request
 
+from config import MODEL, OLLAMA_URL, NUM_CTX, ANSWER_TEMP
 from search_engine import hybrid_search
 from prompts import RAG_PROMPT
 
-MODEL = "qwen2.5:3b"
-OLLAMA_URL = "http://localhost:11434/api/generate"
-
-def ask_llm(prompt: str) -> str:
+def ask_llm(prompt: str, temperature: float = ANSWER_TEMP) -> str:
     """Обращение к локальному серверу Ollama по HTTP."""
     payload = json.dumps({
         "model": MODEL,
         "prompt": prompt,
         "stream": False,
-        "options": {"temperature": 0.2},
+        "options": {"temperature": temperature, "num_ctx": NUM_CTX},
     }).encode("utf-8")
     req = urllib.request.Request(
         OLLAMA_URL, data=payload, headers={"Content-Type": "application/json"}
@@ -31,7 +29,10 @@ if __name__ == "__main__":
     question = sys.argv[1] if len(sys.argv) > 1 else "сколько дней длится отпуск?"
     print(f"Вопрос: {question}\n")
 
-    hits = hybrid_search(question)
+    # Как в app.py: без истории переписки запрос не переписывается (см. комментарий в app.py)
+    rewritten = question
+
+    hits = hybrid_search(rewritten)
     if not hits:
         print("Поиск: оба контура молчат — релевантных фрагментов нет.")
         print("Ответ системы: в документах нет ответа на этот вопрос.")

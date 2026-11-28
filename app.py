@@ -12,10 +12,9 @@ from indexer import connect, index_document
 from search_engine import hybrid_search
 
 from prompts import RAG_PROMPT, REWRITE_PROMPT
+from config import MODEL, OLLAMA_URL, NUM_CTX, ANSWER_TEMP, REWRITE_TEMP
 
 # --- Константы ---
-MODEL = "qwen2.5:3b"
-OLLAMA_URL = "http://localhost:11434/api/generate"
 DB_PATH = "data/metadata.db"
 UPLOAD_DIR = Path("docs")
 UPLOAD_DIR.mkdir(exist_ok=True)
@@ -23,12 +22,12 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 
 
 # --- Вспомогательные функции ---
-def ask_llm(prompt: str, temperature: float = 0.2) -> str:
+def ask_llm(prompt: str, temperature: float = ANSWER_TEMP) -> str:
     payload = json.dumps({
         "model": MODEL,
         "prompt": prompt,
         "stream": False,
-        "options": {"temperature": temperature},
+        "options": {"temperature": temperature, "num_ctx": NUM_CTX},
     }).encode("utf-8")
     req = urllib.request.Request(
         OLLAMA_URL, data=payload, headers={"Content-Type": "application/json"}
@@ -91,12 +90,16 @@ def handle_rag_query(prompt: str, history_messages: list):
         return f"В базе знаний сейчас {len(rows)} документ(ов):\n{listing}", [], prompt, None
     """Единая точка обработки запроса. Возвращает (answer, hits, rewritten, query_id)."""
     history_str = "\n".join(f"{m['role']}: {m['content']}" for m in history_messages[-5:-1])
-    try:
-        rewritten_query = ask_llm(REWRITE_PROMPT.format(history=history_str, question=prompt))
-    except Exception:
-        rewritten_query = prompt  # LLM недоступна — ищем исходным вопросом
+    # Без истории переписывать нечего: на коротких вопросах 3B-модель начинает выдумывать слова
+    rewritten_query = prompt
+    if history_str.strip():
+        try:
+            rewritten_query = ask_llm(REWRITE_PROMPT.format(history=history_str, question=prompt),
+                                      temperature=REWRITE_TEMP).strip() or prompt
+        except Exception:
+            pass  # LLM недоступна — ищем исходным вопросом
 
-    final_hits = hybrid_search(rewritten_query)[:5]
+    final_hits = hybrid_search(rewritten_query)
     if not final_hits:
         return ("В предоставленных документах нет релевантной информации для ответа на этот вопрос.",
                 [], rewritten_query, None)

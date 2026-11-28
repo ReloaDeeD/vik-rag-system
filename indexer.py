@@ -16,47 +16,27 @@ EMBED_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
 ALLOWED = {".txt", ".md", ".pdf", ".docx"} 
 
 def chunk_blocks(blocks: list[ParsedBlock], min_size: int = 150, max_size: int = 400) -> list[tuple[str, str]]:
-    # ... (оставляем твой код чанкинга без изменений) ...
     chunks = []
-    current_text = ""
-    current_locs = []
+    buf_texts, buf_locs = [], []
 
-    def flush_chunk():
-        nonlocal current_text, current_locs
-        if not current_text.strip():
-            return
-        if len(current_locs) == 1:
-            loc_str = current_locs[0]
+    def flush():
+        if buf_texts:
+            text = "\n\n".join(buf_texts)
+            loc = buf_locs[0] if len(buf_locs) == 1 else f"{buf_locs[0]} – {buf_locs[-1]}"
+            chunks.append((text, loc))
+            buf_texts.clear()
+            buf_locs.clear()
+
+    for b in blocks:
+        if len(b.text) >= 200:  # <-- КЛЮЧЕВОЕ: блоки >=200 символов идут отдельным чанком
+            flush()
+            chunks.append((b.text, b.locator))
         else:
-            unique_locs = list(dict.fromkeys(current_locs))
-            loc_str = f"{unique_locs[0]} – {unique_locs[-1]}" if len(unique_locs) > 1 else unique_locs[0]
-
-        if len(current_text) > max_size:
-            sentences = re.split(r'(?<=[.!?])\s+', current_text)
-            temp_text = ""
-            for sent in sentences:
-                if len(temp_text) + len(sent) > max_size and temp_text:
-                    chunks.append((temp_text.strip(), loc_str))
-                    temp_text = sent + " "
-                else:
-                    temp_text += sent + " "
-            if temp_text.strip():
-                chunks.append((temp_text.strip(), loc_str))
-        else:
-            chunks.append((current_text.strip(), loc_str))
-        current_text = ""
-        current_locs = []
-
-    for block in blocks:
-        text = block.text.strip()
-        if not text:
-            continue
-        if len(current_text) + len(text) > max_size and len(current_text) >= min_size:
-            flush_chunk()
-        current_text += text + " "
-        current_locs.append(block.locator)
-
-    flush_chunk()
+            if sum(len(t) for t in buf_texts) + len(b.text) > max_size:
+                flush()
+            buf_texts.append(b.text)
+            buf_locs.append(b.locator)
+    flush()
     return chunks
 
 def connect():

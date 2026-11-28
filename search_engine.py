@@ -1,11 +1,12 @@
 """Гибридный поиск: векторный + BM25 + RRF + re-ranking.
 Единая точка входа для generate_answer.py и app.py.
 """
-import json
+import os
+import re
 import sqlite3
-import urllib.request
-from sentence_transformers import CrossEncoder
 from dataclasses import dataclass
+
+from sentence_transformers import CrossEncoder
 
 import chromadb
 from chromadb.utils import embedding_functions
@@ -13,14 +14,44 @@ from rank_bm25 import BM25Okapi
 
 # --- Константы ---
 EMBED_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
-RERANK_MODEL = "qwen2.5:3b"
-OLLAMA_URL = "http://localhost:11434/api/generate"
+# Многоязычный Cross-Encoder (в карточке модели указан русский язык)
+RERANK_MODEL = os.getenv("RAG_RERANK_MODEL", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
 CHROMA_PATH = "data/chroma"
 DB_PATH = "data/metadata.db"
 TOP_K_RECALL = 20
 TOP_K_FUSION = 10
-TOP_K_FINAL = 3
+TOP_K_FINAL = 4
 RRF_K = 60
+# Порог векторного канала: расстояние Chroma не больше этого значения.
+# Проверьте реальные расстояния командой: python check_index.py
+VEC_MAX_DIST = float(os.getenv("RAG_VEC_MAX_DIST", "0.7"))
+# Морфология для BM25 (стемминг Snowball). RAG_BM25_STEM=0 вернёт старую токенизацию.
+BM25_STEM = os.getenv("RAG_BM25_STEM", "1") == "1"
+
+
+def _env_float(name: str):
+    v = os.getenv(name)
+    return float(v) if v else None
+
+
+# Очистка выдачи по оценкам Cross-Encoder (у mmarco это логиты, не вероятности). Подбор: python calibrate.py
+# RAG_RERANK_GAP: оставлять только чанки не ниже (лучший - GAP). Убирает «соседей», сбивающих LLM.
+RERANK_REL_GAP = _env_float("RAG_RERANK_GAP")
+# RAG_RERANK_MIN: если даже лучший чанк ниже порога, выдача пуста (вопрос не по документам).
+RERANK_MIN_SCORE = _env_float("RAG_RERANK_MIN")
+
+try:
+    import snowballstemmer
+    _stemmer = snowballstemmer.stemmer("russian")
+except ImportError:  # без пакета работает старая токенизация
+    _stemmer = None
+
+
+def _tokenize(text: str) -> list[str]:
+    """Слова без пунктуации + стемминг (подозрительном/подозрительные -> одна основа)."""
+    if not BM25_STEM or _stemmer is None:
+        return text.lower().split()
+    return _stemmer.stemWords(re.findall(r"\w+", text.lower()))
 
 
 @dataclass
@@ -54,7 +85,7 @@ def _load_all():
     if _bm25 is None:
         rows = _sql.execute("SELECT id, content FROM chunks").fetchall()
         _bm25_ids = [r[0] for r in rows]
-        tokenized = [r[1].lower().split() for r in rows]
+        tokenized = [_tokenize(r[1]) for r in rows]
         _bm25 = BM25Okapi(tokenized)
 
 
@@ -86,7 +117,7 @@ def _vector_search(question: str, top_k: int) -> list[Hit]:
 
 
 def _bm25_search(question: str, top_k: int) -> list[Hit]:
-    tokens = question.lower().split()
+    tokens = _tokenize(question)
     scores = _bm25.get_scores(tokens)
     ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:top_k]
     hits = []
@@ -152,11 +183,11 @@ def _rerank(question: str, hits: list[Hit], top_k: int) -> list[Hit]:
     """Переранжирование с помощью Cross-Encoder (быстро и точно)."""
     global _cross_encoder
     if _cross_encoder is None:
-        _cross_encoder = CrossEncoder("BAAI/bge-reranker-base")
+        _cross_encoder = CrossEncoder(RERANK_MODEL)
         
-    if len(hits) <= 1:
-        return hits
-        
+    if not hits:
+        return []
+
     pairs = [(question, h.content) for h in hits]
     
     scores = _cross_encoder.predict(pairs)
@@ -168,7 +199,11 @@ def _rerank(question: str, hits: list[Hit], top_k: int) -> list[Hit]:
     
     for h in ranked:
         h.source = "rerank-cross-encoder"
-        
+
+    if RERANK_MIN_SCORE is not None and ranked[0].score < RERANK_MIN_SCORE:
+        return []
+    if RERANK_REL_GAP is not None:
+        ranked = [h for h in ranked if h.score >= ranked[0].score - RERANK_REL_GAP]
     return ranked[:top_k]
 
 
@@ -179,7 +214,7 @@ def search(question: str, mode: str = "hybrid_rerank") -> list[Hit]:
     - "vector": только векторный поиск
     - "bm25": только BM25
     - "hybrid": векторный + BM25 + RRF
-    - "hybrid_rerank": векторный + BM25 + RRF + переранжирование LLM (по умолчанию)
+    - "hybrid_rerank": векторный + BM25 + RRF + переранжирование Cross-Encoder (по умолчанию)
     """
     _load_all()
     
@@ -192,7 +227,7 @@ def search(question: str, mode: str = "hybrid_rerank") -> list[Hit]:
     elif mode == "hybrid":
         v = _vector_search(question, TOP_K_RECALL)
         b = _bm25_search(question, TOP_K_RECALL)
-        v = [h for h in v if h.score >= 1.0 / (1.0 + 0.7)]
+        v = [h for h in v if h.score >= 1.0 / (1.0 + VEC_MAX_DIST)]
         b = [h for h in b if h.score > 0.0]
         if not v and not b:
             return []
@@ -201,7 +236,7 @@ def search(question: str, mode: str = "hybrid_rerank") -> list[Hit]:
     else:  # hybrid_rerank
         v = _vector_search(question, TOP_K_RECALL)
         b = _bm25_search(question, TOP_K_RECALL)
-        v = [h for h in v if h.score >= 1.0 / (1.0 + 0.7)]
+        v = [h for h in v if h.score >= 1.0 / (1.0 + VEC_MAX_DIST)]
         b = [h for h in b if h.score > 0.0]
         if not v and not b:
             return []
