@@ -1,4 +1,5 @@
 import hashlib
+import os
 import sqlite3
 import sys
 import re
@@ -12,32 +13,61 @@ from document_parser import parse_document, ParsedBlock
 
 DB_PATH = Path("data/metadata.db")
 CHROMA_PATH = Path("data/chroma")
-EMBED_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
+EMBED_MODEL = os.getenv("RAG_EMBED_MODEL", "paraphrase-multilingual-MiniLM-L12-v2")  # должна совпадать с search_engine.py
 ALLOWED = {".txt", ".md", ".pdf", ".docx"} 
 
-def chunk_blocks(blocks: list[ParsedBlock], min_size: int = 150, max_size: int = 400) -> list[tuple[str, str]]:
-    chunks = []
-    buf_texts, buf_locs = [], []
+def _split_long(text: str, max_size: int) -> list[str]:
+    """Режет длинный пункт по границам предложений (без обрыва слов)."""
+    sentences = re.split(r"(?<=\w{3}[.!?;:])\s+(?=[А-ЯЁA-Z•«\"(\d])", text)  # не режем после «г.», «п.», «ст.» и перед «№»
+    parts, cur = [], ""
+    for s in sentences:
+        while len(s) > max_size:  # «предложение» длиннее лимита
+            cut = s.rfind(" ", 0, max_size)
+            cut = cut if cut > 0 else max_size
+            if cur:
+                parts.append(cur)
+                cur = ""
+            parts.append(s[:cut])
+            s = s[cut:].lstrip()
+        if cur and len(cur) + 1 + len(s) > max_size:
+            parts.append(cur)
+            cur = s
+        else:
+            cur = f"{cur} {s}".strip()
+    if cur:
+        parts.append(cur)
+    return parts
+
+
+def chunk_blocks(blocks: list[ParsedBlock], min_size: int = 150, max_size: int = 600) -> list[tuple[str, str]]:
+    """Пункт = чанк. Длинные пункты режутся по предложениям, короткие (<min_size) склеиваются.
+    max_size=600 символов: эмбеддинг-модель MiniLM видит ~128 токенов, длиннее она обрезает."""
+    pieces = []
+    for b in blocks:
+        parts = _split_long(b.text, max_size) if len(b.text) > max_size else [b.text]
+        for k, p in enumerate(parts, 1):
+            loc = b.locator if len(parts) == 1 else f"{b.locator} (часть {k}/{len(parts)})"
+            pieces.append((p, loc))
+
+    chunks, buf_t, buf_l = [], [], []
 
     def flush():
-        if buf_texts:
-            text = "\n\n".join(buf_texts)
-            loc = buf_locs[0] if len(buf_locs) == 1 else f"{buf_locs[0]} – {buf_locs[-1]}"
-            chunks.append((text, loc))
-            buf_texts.clear()
-            buf_locs.clear()
+        if buf_t:
+            loc = buf_l[0] if len(buf_l) == 1 else f"{buf_l[0]} – {buf_l[-1]}"
+            chunks.append(("\n\n".join(buf_t), loc))
+            buf_t.clear()
+            buf_l.clear()
 
-    for b in blocks:
-        if len(b.text) >= 200:  # <-- КЛЮЧЕВОЕ: блоки >=200 символов идут отдельным чанком
+    for text, loc in pieces:
+        if buf_t and sum(len(t) for t in buf_t) + len(text) > max_size:
             flush()
-            chunks.append((b.text, b.locator))
-        else:
-            if sum(len(t) for t in buf_texts) + len(b.text) > max_size:
-                flush()
-            buf_texts.append(b.text)
-            buf_locs.append(b.locator)
+        buf_t.append(text)
+        buf_l.append(loc)
+        if sum(len(t) for t in buf_t) >= min_size:
+            flush()
     flush()
     return chunks
+
 
 def connect():
     ef = embedding_functions.SentenceTransformerEmbeddingFunction(model_name=EMBED_MODEL)

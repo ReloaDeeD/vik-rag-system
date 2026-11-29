@@ -57,8 +57,8 @@ _PROMPT_EXTRACT = """Ты — справочный ассистент компа
 Ответ:"""
 
 RAG_PROMPTS = {"current": _PROMPT_CURRENT, "soft": _PROMPT_SOFT, "extract": _PROMPT_EXTRACT}
-# Выбор варианта: $env:RAG_PROMPT_VARIANT="soft" (по умолчанию soft)
-RAG_PROMPT = RAG_PROMPTS[os.getenv("RAG_PROMPT_VARIANT", "soft")]
+# Выбор варианта: $env:RAG_PROMPT_VARIANT="soft" (по умолчанию current)
+RAG_PROMPT = RAG_PROMPTS[os.getenv("RAG_PROMPT_VARIANT", "current")]
 
 REWRITE_PROMPT = """Ты — модуль подготовки поисковых запросов.
 Твоя задача: исправить опечатки в последнем вопросе пользователя и раскрыть местоимения через историю переписки.

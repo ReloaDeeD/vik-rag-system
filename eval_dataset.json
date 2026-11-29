@@ -1,260 +1,360 @@
 [
   {
-    "question": "сколько дней длится отпуск?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "28 календарных дней",
+    "question": "кто и когда утвердил политику в области устойчивого развития?",
+    "expected_sources": [
+      "politika-v-oblasti-ustojchivogo-razvitiya-vk-company-limited-.pdf"
+    ],
+    "expected_answer": "Советом директоров 15 марта 2023",
     "category": "простой"
   },
   {
-    "question": "какая длина пароля по политике безопасности?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "не менее 12 символов",
+    "question": "какой комитет контролирует соблюдение политики устойчивого развития?",
+    "expected_sources": [
+      "politika-v-oblasti-ustojchivogo-razvitiya-vk-company-limited-.pdf"
+    ],
+    "expected_answer": "комитет по аудиту, рискам, комплаенс и устойчивому развитию",
     "category": "простой"
   },
   {
-    "question": "когда подавать заявление на отпуск?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "не позднее чем за 14 календарных дней",
+    "question": "на кого распространяется политика устойчивого развития?",
+    "expected_sources": [
+      "politika-v-oblasti-ustojchivogo-razvitiya-vk-company-limited-.pdf"
+    ],
+    "expected_answer": "на всех сотрудников VK и членов Совета директоров",
     "category": "простой"
   },
   {
-    "question": "что делать при подозрительном письме?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "переслать на security@company.ru",
+    "question": "какой принцип применяет компания к коррупции?",
+    "expected_sources": [
+      "politika-v-oblasti-ustojchivogo-razvitiya-vk-company-limited-.pdf"
+    ],
+    "expected_answer": "нулевая толерантность к коррупции",
     "category": "простой"
   },
   {
-    "question": "как оформить отпуск за свой счёт?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "заявление руководителю не позднее чем за 5 рабочих дней, срок до 14 дней",
-    "category": "простой"
-  },
-  {
-    "question": "какой минимальный срок непрерывного отпуска?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "14 календарных дней",
-    "category": "простой"
-  },
-  {
-    "question": "как часто менять пароль?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "каждые 90 дней",
-    "category": "простой"
-  },
-  {
-    "question": "когда выплачиваются отпускные?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "не позднее чем за 3 рабочих дня до начала отпуска",
-    "category": "простой"
-  },
-  {
-    "question": "через сколько минут блокируется компьютер?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "через 5 минут неактивности",
-    "category": "простой"
-  },
-  {
-    "question": "как передать конфиденциальные данные?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "через защищённый файловый обменник, не по почте",
-    "category": "простой"
-  },
-  {
-    "question": "можно ли подключить личный ноутбук к сети?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "запрещено, использовать гостевой Wi-Fi",
-    "category": "простой"
-  },
-  {
-    "question": "как установить новое ПО?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "через корпоративный каталог приложений с тикетом",
-    "category": "простой"
-  },
-  {
-    "question": "сколько хранятся записи видеонаблюдения?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "30 дней",
-    "category": "простой"
-  },
-  {
-    "question": "когда утверждается график отпусков?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "до 15 декабря на следующий год",
-    "category": "простой"
-  },
-  {
-    "question": "можно ли перенести отпуск на следующий год?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "да, по производственной необходимости или болезни",
-    "category": "простой"
-  },
-  {
-    "question": "что нужно для доступа к конфиденциальным документам?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "подписать соглашение о неразглашении (NDA)",
-    "category": "простой"
-  },
-  {
-    "question": "как заблокировать компьютер вручную?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "Win+L",
-    "category": "простой"
-  },
-  {
-    "question": "сколько раз в год можно делить отпуск на части?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "не более 3 раз",
-    "category": "простой"
-  },
-  {
-    "question": "когда подаётся заявка на отпуск через HR-портал?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "не позднее 1 ноября",
-    "category": "простой"
-  },
-  {
-    "question": "что будет за плохой пароль?",
-    "expected_sources": ["reglament.md", "security.md"],
-    "expected_answer": "проверка всего отдела",
+    "question": "куда можно сообщить о нарушении политик компании?",
+    "expected_sources": [
+      "politika-v-oblasti-ustojchivogo-razvitiya-vk-company-limited-.pdf",
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "на Линию доверия",
     "category": "несколько источников"
   },
   {
-    "question": "как оформить отпуск и получить отпускные?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "заявление за 14 дней, выплата за 3 дня",
+    "question": "сколько основных правил в кодексе корпоративного поведения?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "10 основных правил",
+    "category": "простой"
+  },
+  {
+    "question": "какой адрес у Линии доверия VK?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "www.servicetrust.ru",
+    "category": "простой"
+  },
+  {
+    "question": "на какую почту написать в отдел комплаенс?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "compliance@vk.team",
+    "category": "простой"
+  },
+  {
+    "question": "можно ли принимать подарки в виде денег?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "подарки в виде денег не принимаются",
+    "category": "простой"
+  },
+  {
+    "question": "что делать, если родственник работает у подрядчика компании?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "обязательно расскажите об этом",
+    "category": "простой"
+  },
+  {
+    "question": "можно ли торговать акциями компании, зная инсайдерскую информацию?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf",
+      "Условия_совершения_операций_с_финансовыми_инструментами_инсайдерами.pdf"
+    ],
+    "expected_answer": "нельзя покупать или продавать акции",
     "category": "несколько источников"
   },
   {
-    "question": "что будет за распространение конфиденциальных данных?",
-    "expected_sources": ["reglament.md", "security.md"],
-    "expected_answer": "штраф с возможным увольнением",
-    "category": "несколько источников"
+    "question": "какие законы регулируют персональные данные по кодексу?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "закон о персональных данных 152 и GDPR",
+    "category": "простой"
   },
   {
-    "question": "как защитить персональные данные?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "шифрование, защищённые серверы, NDA",
-    "category": "несколько источников"
+    "question": "можно ли употреблять алкоголь на рабочем месте?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "спиртные напитки и запрещенные вещества нельзя",
+    "category": "простой"
   },
   {
-    "question": "какие правила безопасности при работе с документами?",
-    "expected_sources": ["reglament.md", "security.md"],
-    "expected_answer": "ГОСТ, пароли, NDA, блокировка компьютера",
-    "category": "несколько источников"
+    "question": "что нужно для передачи конфиденциальной информации третьей стороне?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "соглашение о неразглашении NDA",
+    "category": "простой"
   },
   {
-    "question": "какая у нас зарплата?",
-    "expected_sources": [],
-    "expected_answer": "нет ответа",
-    "category": "ловушка"
+    "question": "сколько человек работает в команде VK по кодексу?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "более 10 000 человек",
+    "category": "простой"
   },
   {
-    "question": "где находится офис?",
-    "expected_sources": [],
-    "expected_answer": "нет ответа",
-    "category": "ловушка"
-  },
-  {
-    "question": "кто директор компании?",
-    "expected_sources": [],
-    "expected_answer": "нет ответа",
-    "category": "ловушка"
-  },
-  {
-    "question": "какой график работы?",
-    "expected_sources": [],
-    "expected_answer": "нет ответа",
-    "category": "ловушка"
-  },
-  {
-    "question": "какие бонусы у сотрудников?",
-    "expected_sources": [],
-    "expected_answer": "нет ответа",
-    "category": "ловушка"
-  },
-  {
-    "question": "как пройти собеседование?",
-    "expected_sources": [],
-    "expected_answer": "нет ответа",
-    "category": "ловушка"
-  },
-  {
-    "question": "какие вакансии открыты?",
-    "expected_sources": [],
-    "expected_answer": "нет ответа",
-    "category": "ловушка"
-  },
-  {
-    "question": "как связаться с HR-отделом?",
-    "expected_sources": [],
-    "expected_answer": "нет ответа",
-    "category": "ловушка"
-  },
-  {
-    "question": "как отдохнуть летом?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "28 календарных дней отпуска",
+    "question": "как сообщить о нарушении анонимно?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "через Линию доверия",
     "category": "перефразирование"
   },
   {
-    "question": "что делать, если забыл пароль?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "менять через систему самообслуживания каждые 90 дней",
+    "question": "что запрещено при взаимодействии с государственными органами?",
+    "expected_sources": [
+      "Кодекс_корп_поведения_VK.pdf"
+    ],
+    "expected_answer": "взятки, ложь, фальсификация документов и сокрытие информации",
     "category": "перефразирование"
   },
   {
-    "question": "как защитить данные?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "шифрование, защищённые серверы, NDA",
-    "category": "перефразирование"
-  },
-  {
-    "question": "можно ли взять отгул?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "отпуск за свой счёт до 14 дней",
-    "category": "неточный термин"
-  },
-  {
-    "question": "как получить пропуск?",
-    "expected_sources": ["security.md"],
-    "expected_answer": "подписать NDA для доступа",
-    "category": "неточный термин"
-  },
-  {
-    "question": "где документы про отпуск?",
-    "expected_sources": ["vacation.md"],
-    "expected_answer": "vacation.md",
-    "category": "неточный термин"
-  },
-  {
-    "question": "когда обед?",
-    "expected_sources": ["reglament.md"],
-    "expected_answer": "с 12:00 до 14:00",
+    "question": "как часто проводится открытый конкурс на выбор аудитора?",
+    "expected_sources": [
+      "polozhenie_otkryityij-konkurs_audit_mkpao.pdf"
+    ],
+    "expected_answer": "не реже одного раза в пять лет",
     "category": "простой"
+  },
+  {
+    "question": "какой минимальный срок подачи заявок на конкурс?",
+    "expected_sources": [
+      "polozhenie_otkryityij-konkurs_audit_mkpao.pdf"
+    ],
+    "expected_answer": "не менее 30 календарных дней",
+    "category": "простой"
+  },
+  {
+    "question": "в какой срок участник может обжаловать результаты конкурса?",
+    "expected_sources": [
+      "polozhenie_otkryityij-konkurs_audit_mkpao.pdf"
+    ],
+    "expected_answer": "в течение 5 рабочих дней",
+    "category": "простой"
+  },
+  {
+    "question": "как долго хранятся документы конкурса?",
+    "expected_sources": [
+      "polozhenie_otkryityij-konkurs_audit_mkpao.pdf"
+    ],
+    "expected_answer": "не менее 5 лет",
+    "category": "простой"
+  },
+  {
+    "question": "кто принимает решение о назначении аудиторской организации?",
+    "expected_sources": [
+      "polozhenie_otkryityij-konkurs_audit_mkpao.pdf"
+    ],
+    "expected_answer": "Совет директоров",
+    "category": "простой"
+  },
+  {
+    "question": "как часто аудитор информирует комитет о ходе аудита?",
+    "expected_sources": [
+      "polozhenie_otkryityij-konkurs_audit_mkpao.pdf"
+    ],
+    "expected_answer": "не реже 1 раза в квартал",
+    "category": "простой"
+  },
+  {
+    "question": "за какой период участник раскрывает услуги, оказанные обществу?",
+    "expected_sources": [
+      "polozhenie_otkryityij-konkurs_audit_mkpao.pdf"
+    ],
+    "expected_answer": "за последние 3 года",
+    "category": "простой"
+  },
+  {
+    "question": "как определяется победитель при равенстве баллов?",
+    "expected_sources": [
+      "polozhenie_otkryityij-konkurs_audit_mkpao.pdf"
+    ],
+    "expected_answer": "участник с меньшей ценой",
+    "category": "простой"
+  },
+  {
+    "question": "кто может быть участником конкурса на выбор аудитора?",
+    "expected_sources": [
+      "polozhenie_otkryityij-konkurs_audit_mkpao.pdf"
+    ],
+    "expected_answer": "аудиторская организация из реестра Банка России",
+    "category": "простой"
+  },
+  {
+    "question": "на основании какого закона разработаны условия для инсайдеров?",
+    "expected_sources": [
+      "Условия_совершения_операций_с_финансовыми_инструментами_инсайдерами.pdf"
+    ],
+    "expected_answer": "Федеральный закон 224-ФЗ",
+    "category": "простой"
+  },
+  {
+    "question": "кто относится к связанным лицам инсайдера?",
+    "expected_sources": [
+      "Условия_совершения_операций_с_финансовыми_инструментами_инсайдерами.pdf"
+    ],
+    "expected_answer": "лица, проживающие совместно с инсайдером, и близкие родственники",
+    "category": "простой"
+  },
+  {
+    "question": "кто обязан уведомить связанных лиц о требованиях условий?",
+    "expected_sources": [
+      "Условия_совершения_операций_с_финансовыми_инструментами_инсайдерами.pdf"
+    ],
+    "expected_answer": "инсайдеры",
+    "category": "простой"
+  },
+  {
+    "question": "какая версия условий приоритетна при расхождении русской и английской?",
+    "expected_sources": [
+      "Условия_совершения_операций_с_финансовыми_инструментами_инсайдерами.pdf"
+    ],
+    "expected_answer": "русская версия",
+    "category": "простой"
+  },
+  {
+    "question": "можно ли инсайдеру давать рекомендации купить или продать акции?",
+    "expected_sources": [
+      "Условия_совершения_операций_с_финансовыми_инструментами_инсайдерами.pdf"
+    ],
+    "expected_answer": "нельзя давать рекомендации третьим лицам купить или продать финансовые инструменты",
+    "category": "простой"
+  },
+  {
+    "question": "по какой цене размещались дополнительные акции?",
+    "expected_sources": [
+      "ОТЧЕТ_ОБ_ИТОГАХ_ДОПОЛНИТЕЛЬНОГО_ВЫПУСКА_ЦЕННЫХ_БУМАГ.pdf"
+    ],
+    "expected_answer": "324,9 рубля",
+    "category": "простой"
+  },
+  {
+    "question": "каким способом размещались дополнительные акции?",
+    "expected_sources": [
+      "ОТЧЕТ_ОБ_ИТОГАХ_ДОПОЛНИТЕЛЬНОГО_ВЫПУСКА_ЦЕННЫХ_БУМАГ.pdf"
+    ],
+    "expected_answer": "закрытая подписка",
+    "category": "простой"
+  },
+  {
+    "question": "сколько акций фактически размещено?",
+    "expected_sources": [
+      "ОТЧЕТ_ОБ_ИТОГАХ_ДОПОЛНИТЕЛЬНОГО_ВЫПУСКА_ЦЕННЫХ_БУМАГ.pdf"
+    ],
+    "expected_answer": "345 029 240 штук",
+    "category": "простой"
+  },
+  {
+    "question": "когда началось фактическое размещение акций?",
+    "expected_sources": [
+      "ОТЧЕТ_ОБ_ИТОГАХ_ДОПОЛНИТЕЛЬНОГО_ВЫПУСКА_ЦЕННЫХ_БУМАГ.pdf"
+    ],
+    "expected_answer": "16.06.2025",
+    "category": "простой"
+  },
+  {
+    "question": "кто подписал отчёт об итогах допвыпуска?",
+    "expected_sources": [
+      "ОТЧЕТ_ОБ_ИТОГАХ_ДОПОЛНИТЕЛЬНОГО_ВЫПУСКА_ЦЕННЫХ_БУМАГ.pdf"
+    ],
+    "expected_answer": "генеральный директор Е.Г. Багудина",
+    "category": "простой"
+  },
+  {
+    "question": "на какую сумму размещены акции?",
+    "expected_sources": [
+      "ОТЧЕТ_ОБ_ИТОГАХ_ДОПОЛНИТЕЛЬНОГО_ВЫПУСКА_ЦЕННЫХ_БУМАГ.pdf"
+    ],
+    "expected_answer": "112 100 000 076 рублей",
+    "category": "простой"
+  },
+  {
+    "question": "сколько дней ежегодного отпуска у сотрудников VK?",
+    "expected_sources": [],
+    "expected_answer": "нет ответа",
+    "category": "ловушка"
+  },
+  {
+    "question": "какая зарплата у разработчика в VK?",
+    "expected_sources": [],
+    "expected_answer": "нет ответа",
+    "category": "ловушка"
+  },
+  {
+    "question": "как восстановить доступ к странице ВКонтакте?",
+    "expected_sources": [],
+    "expected_answer": "нет ответа",
+    "category": "ловушка"
+  },
+  {
+    "question": "сколько стоит реклама во ВКонтакте?",
+    "expected_sources": [],
+    "expected_answer": "нет ответа",
+    "category": "ловушка"
+  },
+  {
+    "question": "как оформить больничный лист?",
+    "expected_sources": [],
+    "expected_answer": "нет ответа",
+    "category": "ловушка"
+  },
+  {
+    "question": "какой размер дивидендов выплатила компания?",
+    "expected_sources": [],
+    "expected_answer": "нет ответа",
+    "category": "ловушка"
+  },
+  {
+    "question": "как получить токен доступа к API ВКонтакте?",
+    "expected_sources": [],
+    "expected_answer": "нет ответа",
+    "category": "ловушка"
+  },
+  {
+    "question": "какой дресс-код в офисе?",
+    "expected_sources": [],
+    "expected_answer": "нет ответа",
+    "category": "ловушка"
+  },
+  {
+    "question": "кто победил в конкурсе на выбор аудитора?",
+    "expected_sources": [],
+    "expected_answer": "нет ответа",
+    "category": "ловушка"
   },
   {
     "question": "оскваондвеф",
     "expected_sources": [],
     "expected_answer": "нет ответа",
     "category": "ловушка"
-  },
-  {
-  "question": "как часто менять пароль?",
-  "expected_sources": ["security.md"],
-  "expected_answer": "каждые 90 дней",
-  "category": "регрессия"
-},
-{
-  "question": "что делать при подозрительном письме?",
-  "expected_sources": ["security.md"],
-  "expected_answer": "переслать в отдел ИБ на адрес security@company.ru",
-  "category": "регрессия"
-},
-{
-  "question": "где хранятся логи?",
-  "expected_sources": [],
-  "expected_answer": "нет ответа",
-  "category": "регрессия"
-}
-] 
+  }
+]
