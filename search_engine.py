@@ -13,18 +13,21 @@ from chromadb.utils import embedding_functions
 from rank_bm25 import BM25Okapi
 
 # --- Константы ---
-EMBED_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
+# Смена модели эмбеддингов требует пересборки индекса: удалить data\chroma и python indexer.py docs --force
+EMBED_MODEL = os.getenv("RAG_EMBED_MODEL", "paraphrase-multilingual-MiniLM-L12-v2")
 # Многоязычный Cross-Encoder (в карточке модели указан русский язык)
 RERANK_MODEL = os.getenv("RAG_RERANK_MODEL", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
 CHROMA_PATH = "data/chroma"
 DB_PATH = "data/metadata.db"
-TOP_K_RECALL = 20
-TOP_K_FUSION = 10
-TOP_K_FINAL = 4
+TOP_K_RECALL = int(os.getenv("RAG_TOP_RECALL", "20"))
+TOP_K_FUSION = int(os.getenv("RAG_TOP_FUSION", "20"))
+TOP_K_FINAL = int(os.getenv("RAG_TOP_FINAL", "5"))
 RRF_K = 60
 # Порог векторного канала: расстояние Chroma не больше этого значения.
 # Проверьте реальные расстояния командой: python check_index.py
-VEC_MAX_DIST = float(os.getenv("RAG_VEC_MAX_DIST", "0.7"))
+# Для MiniLM по умолчанию 0.7; для других моделей расстояния иные, поэтому порог выключен (задайте RAG_VEC_MAX_DIST).
+_vmd = os.getenv("RAG_VEC_MAX_DIST")
+VEC_MAX_DIST = float(_vmd) if _vmd else (0.7 if "MiniLM" in EMBED_MODEL else None)
 # Морфология для BM25 (стемминг Snowball). RAG_BM25_STEM=0 вернёт старую токенизацию.
 BM25_STEM = os.getenv("RAG_BM25_STEM", "1") == "1"
 
@@ -52,6 +55,35 @@ def _tokenize(text: str) -> list[str]:
     if not BM25_STEM or _stemmer is None:
         return text.lower().split()
     return _stemmer.stemWords(re.findall(r"\w+", text.lower()))
+
+
+# Расширение запроса для поиска: варианты написания и сокращения, которых нет в документах в том виде,
+# в каком их пишет пользователь. Ключ — начало слова в нижнем регистре. Список можно дополнять.
+GLOSSARY = {
+    "комплаенс": "комплайнс compliance",   # в документах встречаются обе кириллические записи и compliance@vk.team
+    "комплайнс": "комплаенс compliance",
+    "допвыпуск": "дополнительный выпуск",
+}
+USE_GLOSSARY = os.getenv("RAG_GLOSSARY", "1") == "1"
+
+
+def expand_query(question: str) -> str:
+    """Добавляет к вопросу синонимы из GLOSSARY (для векторного и BM25-поиска; реранкер видит исходный вопрос)."""
+    if not USE_GLOSSARY:
+        return question
+    extra: list[str] = []
+    for tok in re.findall(r"\w+", question.lower()):
+        for key, add in GLOSSARY.items():
+            if tok.startswith(key) and add not in extra:
+                extra.append(add)
+    return f"{question} {' '.join(extra)}" if extra else question
+
+
+def _prefilter_vec(hits: list["Hit"]) -> list["Hit"]:
+    """Порог векторного канала по расстоянию (если задан)."""
+    if VEC_MAX_DIST is None:
+        return hits
+    return [h for h in hits if h.score >= 1.0 / (1.0 + VEC_MAX_DIST)]
 
 
 @dataclass
@@ -217,31 +249,23 @@ def search(question: str, mode: str = "hybrid_rerank") -> list[Hit]:
     - "hybrid_rerank": векторный + BM25 + RRF + переранжирование Cross-Encoder (по умолчанию)
     """
     _load_all()
-    
+    q = expand_query(question)  # для каналов поиска; реранкер получает исходный вопрос
+
     if mode == "vector":
-        return _vector_search(question, TOP_K_FINAL)
-        
-    elif mode == "bm25":
-        return _bm25_search(question, TOP_K_FINAL)
-        
-    elif mode == "hybrid":
-        v = _vector_search(question, TOP_K_RECALL)
-        b = _bm25_search(question, TOP_K_RECALL)
-        v = [h for h in v if h.score >= 1.0 / (1.0 + VEC_MAX_DIST)]
-        b = [h for h in b if h.score > 0.0]
-        if not v and not b:
-            return []
+        return _vector_search(q, TOP_K_FINAL)
+
+    if mode == "bm25":
+        return _bm25_search(q, TOP_K_FINAL)
+
+    v = _prefilter_vec(_vector_search(q, TOP_K_RECALL))
+    b = [h for h in _bm25_search(q, TOP_K_RECALL) if h.score > 0.0]
+    if not v and not b:
+        return []
+    if mode == "hybrid":
         return _rrf_fusion(v, b, TOP_K_FINAL)
-        
-    else:  # hybrid_rerank
-        v = _vector_search(question, TOP_K_RECALL)
-        b = _bm25_search(question, TOP_K_RECALL)
-        v = [h for h in v if h.score >= 1.0 / (1.0 + VEC_MAX_DIST)]
-        b = [h for h in b if h.score > 0.0]
-        if not v and not b:
-            return []
-        fused = _rrf_fusion(v, b, TOP_K_FUSION)
-        return _rerank(question, fused, TOP_K_FINAL)
+    fused = _rrf_fusion(v, b, TOP_K_FUSION)
+    return _rerank(question, fused, TOP_K_FINAL)
+
 
 # Оставляем для обратной совместимости со старым кодом (app.py, generate_answer.py)
 def hybrid_search(question: str) -> list[Hit]:
