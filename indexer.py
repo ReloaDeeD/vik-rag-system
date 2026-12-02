@@ -39,8 +39,14 @@ def _split_long(text: str, max_size: int) -> list[str]:
     return parts
 
 
+def _page_of(locator: str):
+    """Номер страницы из локатора PDF («стр. 24», «стр. 5, п. 3.1»); для остальных форматов None."""
+    m = re.match(r"стр\.\s*(\d+)", locator)
+    return int(m.group(1)) if m else None
+
+
 def chunk_blocks(blocks: list[ParsedBlock], min_size: int = 150, max_size: int = 600) -> list[tuple[str, str]]:
-    """Пункт = чанк. Длинные пункты режутся по предложениям, короткие (<min_size) склеиваются.
+    """Пункт = чанк. Длинные пункты режутся по предложениям, короткие (<min_size) склеиваются в пределах страницы.
     max_size=600 символов: эмбеддинг-модель MiniLM видит ~128 токенов, длиннее она обрезает."""
     pieces = []
     for b in blocks:
@@ -59,6 +65,9 @@ def chunk_blocks(blocks: list[ParsedBlock], min_size: int = 150, max_size: int =
             buf_l.clear()
 
     for text, loc in pieces:
+        # Короткие блоки разных страниц не склеиваем: иначе контакты со страницы 24 попадают в чанк про страницу 23
+        if buf_t and _page_of(loc) != _page_of(buf_l[-1]):
+            flush()
         if buf_t and sum(len(t) for t in buf_t) + len(text) > max_size:
             flush()
         buf_t.append(text)
